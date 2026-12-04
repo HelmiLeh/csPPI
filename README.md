@@ -20,7 +20,7 @@ offline, with no web server, and produces tables and publication-style figures.
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/csPPI.git
+git clone https://github.com/HelmiLeh/csPPI.git
 cd csPPI
 pip install .                 # core: numpy, scipy, matplotlib
 pip install ".[snapshot]"     # optional: adds pymol-open-source for ray-traced snapshots
