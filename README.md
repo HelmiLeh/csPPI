@@ -28,6 +28,13 @@ pip install ".[snapshot]"     # optional: adds pymol-open-source for ray-traced 
 
 Python 3.9 or newer.
 
+**PyMOL is optional.** `analyze` and `ladder` work without it. If `pip install ".[snapshot]"` fails with a
+`GLIBCXX` error (common inside Miniconda), either install PyMOL from conda-forge
+(`conda install -c conda-forge pymol-open-source`), use a plain `python -m venv` environment, or skip the snapshot.
+With PyMOL missing, `csppi all` prints a message and still writes all other outputs.
+
+Conda users can also create the full environment with `conda env create -f environment.yml`.
+
 ## Quick start
 
 ```bash

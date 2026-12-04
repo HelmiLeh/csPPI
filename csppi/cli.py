@@ -33,9 +33,14 @@ def main(argv=None):
         from .ladder import run_ladder
         print("wrote", run_ladder(a.pdb, a.g1, a.g2, a.out, a.min_occ))
     if a.cmd in ("snapshot", "all"):
-        from .snapshot import run_snapshot
-        run_snapshot(a.pdb, a.g1, a.g2, a.out, a.min_occ, session=getattr(a, "session", a.cmd == "all"))
-        print("wrote", a.out + ".png")      # PyMOL quits the process after rendering; keep this last
+        try:
+            from .snapshot import run_snapshot
+            run_snapshot(a.pdb, a.g1, a.g2, a.out, a.min_occ, session=getattr(a, "session", a.cmd == "all"))
+            print("wrote", a.out + ".png")      # PyMOL quits the process after rendering; keep this last
+        except ImportError as e:
+            print("Snapshot skipped: PyMOL could not be imported "
+                  "(try: conda install -c conda-forge pymol-open-source, or use a plain venv).\n", e)
+            return 1 if a.cmd == "snapshot" else 0
     return 0
 
 

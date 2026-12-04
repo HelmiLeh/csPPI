@@ -1,0 +1,12 @@
+name: csppi
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.9
+  - numpy
+  - scipy
+  - matplotlib
+  - pymol-open-source
+  - pip
+  - pip:
+      - git+https://github.com/HelmiLeh/csPPI.git
