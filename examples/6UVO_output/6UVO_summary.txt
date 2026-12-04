@@ -1,0 +1,6 @@
+H-bond mode: distance
+frames: 1
+BSA (A2, frame 1): 1762
+H-bonds: 12
+salt bridges: 0
+hydrophobic residue pairs: 13

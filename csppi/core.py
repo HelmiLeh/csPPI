@@ -29,7 +29,8 @@ NEG = {("ASP","OD1"),("ASP","OD2"),("GLU","OE1"),("GLU","OE2")}
 APOLAR = {"ALA","VAL","LEU","ILE","MET","PHE","TRP","PRO","TYR"}
 RAD = {"C":1.7,"N":1.55,"O":1.52,"S":1.8}
 
-def analyse(atoms, X, g1, g2, hb_d=3.5, hb_h=2.5, hb_ang=120, sb_d=4.0, hp_d=4.5):
+def analyse(atoms, X, g1, g2, hb_d=3.5, hb_h=2.5, hb_ang=120, sb_d=4.0, hp_d=4.5, hb_mode="auto"):
+    """hb_mode: "geometry" (needs H), "distance" (heavy-atom N/O...N/O 2.5-3.5 A) or "auto" (geometry if H present, else distance)."""
     ch = np.array([a["ch"] for a in atoms])
     lab = lambda i: f"{atoms[i]['ch']}:{atoms[i]['res']}{atoms[i]['num']}"
     heavy = [i for i, a in enumerate(atoms) if a["el"] != "H"]
@@ -40,6 +41,7 @@ def analyse(atoms, X, g1, g2, hb_d=3.5, hb_h=2.5, hb_ang=120, sb_d=4.0, hp_d=4.5
         d = np.linalg.norm(X0[hv] - X0[h], axis=1); j = d.argmin()
         if d[j] < 1.25: par[h] = heavy[j]
     acc = [i for i in heavy if atoms[i]["el"] in "NO"]
+    if hb_mode == "auto": hb_mode = "geometry" if Hs else "distance"
     in1 = lambda i: ch[i] in g1; in2 = lambda i: ch[i] in g2
     cross = lambda a, b: (in1(a) and in2(b)) or (in2(a) and in1(b))
     C = [i for i in heavy if atoms[i]["el"] == "C" and atoms[i]["res"] in APOLAR and atoms[i]["name"] not in ("C","CA")]
@@ -49,7 +51,14 @@ def analyse(atoms, X, g1, g2, hb_d=3.5, hb_h=2.5, hb_ang=120, sb_d=4.0, hp_d=4.5
     nf = len(X)
     for f in range(nf):
         x = X[f]
-        for h, d in par.items():
+        if hb_mode == "distance":                      # heavy-atom only: N/O pairs 2.5-3.5 A (candidate H-bonds)
+            tN = cKDTree(x[acc])
+            for i, j in tN.query_pairs(hb_d):
+                a, b = acc[i], acc[j]
+                if not cross(a, b) or np.linalg.norm(x[a]-x[b]) < 2.5: continue
+                if not in1(a): a, b = b, a
+                dd = np.linalg.norm(x[a]-x[b]); key = (lab(a), atoms[a]["name"], lab(b), atoms[b]["name"]); hb[key] += 1; hbd[key].append(dd)
+        for h, d in (par.items() if hb_mode == "geometry" else []):
             if atoms[d]["el"] not in "NO": continue
             for a in acc:
                 if not cross(d, a): continue
@@ -83,7 +92,7 @@ def analyse(atoms, X, g1, g2, hb_d=3.5, hb_h=2.5, hb_ang=120, sb_d=4.0, hp_d=4.5
     H = lambda S: [i for i in heavy if ch[i] in S]
     bsa = sasa(H(g1), X0) + sasa(H(g2), X0) - sasa(H(g1+g2), X0)
     occ = lambda c: {k: v/nf for k, v in c.items()}
-    return dict(hb=occ(hb), hbd={k: float(np.mean(v)) for k, v in hbd.items()}, sb=occ(sb), hp=occ(hp), ct=occ(ct), bsa=bsa, nf=nf)
+    return dict(hb_mode=hb_mode, hb=occ(hb), hbd={k: float(np.mean(v)) for k, v in hbd.items()}, sb=occ(sb), hp=occ(hp), ct=occ(ct), bsa=bsa, nf=nf)
 
 # ---------------------------------------------------------------- outputs
 def write_csv(res, out):
@@ -97,6 +106,6 @@ def write_csv(res, out):
         f.write("res1,res2,occupancy\n")
         for k,v in sorted(res["ct"].items(), key=lambda kv:-kv[1]): f.write(f"{k[0]},{k[1]},{v:.3f}\n")
     with open(out+"_summary.txt","w") as f:
-        f.write(f"frames: {res['nf']}\nBSA (A2, frame 1): {res['bsa']:.0f}\nH-bonds: {len(res['hb'])}\n"
+        f.write(f"H-bond mode: {res['hb_mode']}\nframes: {res['nf']}\nBSA (A2, frame 1): {res['bsa']:.0f}\nH-bonds: {len(res['hb'])}\n"
                 f"salt bridges: {len(res['sb'])}\nhydrophobic residue pairs: {len(res['hp'])}\n")
 

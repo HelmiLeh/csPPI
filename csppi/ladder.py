@@ -86,8 +86,8 @@ def ladder3(res, chA, chB, chC, ax, min_occ=0.0):
     ax.set_xlim(0, 1); ax.set_ylim(-.05, 1.08); ax.axis("off")
 
 
-def run_ladder(pdb, g1, g2, out, min_occ=0.0):
-    atoms, X = read_frames(pdb); res = analyse(atoms, X, g1, g2)
+def run_ladder(pdb, g1, g2, out, min_occ=0.0, hb_mode="auto"):
+    atoms, X = read_frames(pdb); res = analyse(atoms, X, g1, g2, hb_mode=hb_mode)
     if len(g1) == 2 and len(g2) == 1:            # combined A | C | B layout
         fig, ax = plt.subplots(figsize=(8, 9), dpi=200); ladder3(res, g1[0], g1[1], g2[0], ax, min_occ)
         fig.legend(handles=LEG, loc="lower center", ncol=5, frameon=False, fontsize=8)

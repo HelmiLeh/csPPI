@@ -4,9 +4,9 @@ import numpy as np
 from .core import read_frames, analyse
 
 
-def run_snapshot(pdb, g1, g2, out, min_occ=0.0, session=False, w=2400, h=1600):
+def run_snapshot(pdb, g1, g2, out, min_occ=0.0, session=False, w=2400, h=1600, hb_mode="auto"):
     """Ray-traced PNG: antigen cartoon + interacting residues as sticks, H-bonds/hydrophobic/salt-bridge lines."""
-    atoms, X = read_frames(pdb); res = analyse(atoms, X, g1, g2)
+    atoms, X = read_frames(pdb); res = analyse(atoms, X, g1, g2, hb_mode=hb_mode)
     key = {(x["ch"], x["num"], x["name"]): i for i, x in enumerate(atoms)}
     parse = lambda s: (s.split(":")[0], int(re.search(r"-?\d+", s.split(":")[1]).group()))
     x0 = X[0]
