@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csppi"
+version = "0.1.0"
+description = "csPPI: custom standalone protein-protein interaction analysis for PDB complexes and MD snapshots"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Helmi Husaini Zainal Fithri" }]
+keywords = ["protein-protein interaction", "antibody", "molecular dynamics", "interface", "bioinformatics"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Topic :: Scientific/Engineering :: Bio-Informatics"]
+dependencies = ["numpy", "scipy", "matplotlib"]
+
+[project.optional-dependencies]
+snapshot = ["pymol-open-source"]
+dev = ["pytest"]
+
+[project.scripts]
+csppi = "csppi.cli:main"
+
+[tool.setuptools]
+packages = ["csppi"]

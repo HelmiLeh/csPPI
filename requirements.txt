@@ -1,0 +1,5 @@
+numpy
+scipy
+matplotlib
+# optional, for 'csppi snapshot':
+# pymol-open-source

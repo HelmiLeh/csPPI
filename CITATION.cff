@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use csPPI, please cite it as below."
+title: "csPPI: custom standalone protein-protein interaction analysis"
+version: 0.1.0
+date-released: 2026-12-04
+license: MIT
+authors:
+  - family-names: "Zainal Fithri"
+    given-names: "Helmi Husaini"
+# repository-code: "https://github.com/<your-username>/csPPI"
